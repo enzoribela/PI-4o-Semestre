@@ -18,10 +18,8 @@ class TelaLogin extends StatefulWidget {
 }
 
 class _TelaLoginState extends State<TelaLogin> {
-  // Chave que identifica o formulário (usada para chamar o validate)
   final _formKey = GlobalKey<FormState>();
 
-  // Controllers guardam o texto digitado em cada campo
   final _usuarioController = TextEditingController();
   final _senhaController = TextEditingController();
 
@@ -31,14 +29,12 @@ class _TelaLoginState extends State<TelaLogin> {
 
   @override
   void dispose() {
-    // Libera a memória dos controllers quando a tela fecha
     _usuarioController.dispose();
     _senhaController.dispose();
     super.dispose();
   }
 
   Future<void> _entrar({required bool comoAdmin}) async {
-    // Se algum campo estiver inválido, para aqui
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -51,7 +47,6 @@ class _TelaLoginState extends State<TelaLogin> {
     final usuarioDigitado = _usuarioController.text.trim();
     final senhaDigitada = _senhaController.text;
 
-    // Pergunta à API se o usuário e a senha existem
     Usuario? usuarioEncontrado;
     try {
       usuarioEncontrado = await UsuarioServico.autenticar(
@@ -59,7 +54,6 @@ class _TelaLoginState extends State<TelaLogin> {
         senhaDigitada,
       );
     } on ErroApi catch (e) {
-      // API fora do ar, sem rede, tempo esgotado...
       if (!mounted) return;
       setState(() {
         _carregando = false;
@@ -68,7 +62,6 @@ class _TelaLoginState extends State<TelaLogin> {
       return;
     }
 
-    // Depois de um await, é bom conferir se a tela ainda existe
     if (!mounted) return;
 
     if (usuarioEncontrado == null) {
@@ -80,7 +73,7 @@ class _TelaLoginState extends State<TelaLogin> {
     }
 
     if (comoAdmin && !usuarioEncontrado.ehAdmin) {
-      Sessao.token = null; // <- linha nova
+      Sessao.token = null;
       setState(() {
         _carregando = false;
         _mensagemErro = 'Este usuário não tem acesso de administrador.';
@@ -107,7 +100,6 @@ class _TelaLoginState extends State<TelaLogin> {
       _carregando = false;
     });
 
-    // Login certo: guarda quem entrou e vai para a tela correspondente
     Sessao.usuarioAtual = usuarioEncontrado;
     if (comoAdmin) {
       Navigator.pushReplacement(
@@ -126,141 +118,271 @@ class _TelaLoginState extends State<TelaLogin> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDesktop = MediaQuery.of(context).size.width > 850;
+
     return Scaffold(
-      body: Center(
-        // SingleChildScrollView evita erro de overflow em telas pequenas
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: ConstrainedBox(
-            // Limita a largura do cartão (fica bonito no navegador/desktop)
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Card(
-              color: Colors.white,
-              elevation: 4,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Logo da SEMOB
-                      const LogoSemob(altura: 170),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Dashboard de Operação de Transporte',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Cores.azulEscuro,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Campo de usuário
-                      TextFormField(
-                        controller: _usuarioController,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Usuário',
-                          prefixIcon: Icon(Icons.person),
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (valor) {
-                          if (valor == null || valor.trim().isEmpty) {
-                            return 'Digite o usuário';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Campo de senha
-                      TextFormField(
-                        controller: _senhaController,
-                        obscureText: _esconderSenha,
-                        decoration: InputDecoration(
-                          labelText: 'Senha',
-                          prefixIcon: const Icon(Icons.lock),
-                          border: const OutlineInputBorder(),
-                          // Botão do olho para mostrar/esconder a senha
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _esconderSenha
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _esconderSenha = !_esconderSenha;
-                              });
-                            },
-                          ),
-                        ),
-                        validator: (valor) {
-                          if (valor == null || valor.isEmpty) {
-                            return 'Digite a senha';
-                          }
-                          return null;
-                        },
-                        // Apertar Enter no teclado também faz o login
-                        onFieldSubmitted: (_) => _entrar(comoAdmin: false),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Mensagem de erro (só aparece se existir)
-                      if (_mensagemErro != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Text(
-                            _mensagemErro!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Cores.erro),
-                          ),
-                        ),
-
-                      // Botão Entrar
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Cores.azulEscuro,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(double.infinity, 48),
-                        ),
-                        onPressed:
-                            _carregando ? null : () => _entrar(comoAdmin: false),
-                        child: _carregando
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text('Entrar'),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Botão de acesso do administrador
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Cores.azulMedio,
-                          side: const BorderSide(color: Cores.azulMedio),
-                          minimumSize: const Size(double.infinity, 48),
-                        ),
-                        onPressed:
-                            _carregando ? null : () => _entrar(comoAdmin: true),
-                        icon: const Icon(Icons.admin_panel_settings),
-                        label: const Text('Acesso do administrador'),
-                      ),
-                    ],
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFF8FAFC), Color(0xFFE2E8F0)],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 900),
+                child: Card(
+                  elevation: 8,
+                  shadowColor: Colors.black.withValues(alpha: 0.1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
+                  clipBehavior: Clip.antiAlias,
+                  child: isDesktop
+                      ? Row(
+                          children: [
+                            Expanded(
+                              flex: 5,
+                              child: _buildPainelAzul(),
+                            ),
+                            Expanded(
+                              flex: 6,
+                              child: _buildFormulario(context),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Painel Azul agora aparece no Mobile empilhado em cima
+                            _buildPainelAzul(),
+                            _buildFormulario(context),
+                          ],
+                        ),
                 ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPainelAzul() {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      color: Cores.azulEscuro,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          Icon(
+            Icons.directions_bus_rounded,
+            size: 48,
+            color: Colors.white70,
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Gestão e Controle de Transporte',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -0.5,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Acesse o painel operacional para monitoramento em tempo real e gerenciamento de frotas.',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormulario(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Center(child: LogoSemob(altura: 100)),
+            const SizedBox(height: 16),
+            const Text(
+              'Dashboard de Operação de Transporte',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Cores.azulEscuro,
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            if (_mensagemErro != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: Colors.redAccent,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _mensagemErro!,
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+
+            TextFormField(
+              controller: _usuarioController,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: 'Usuário',
+                hintText: 'Digite seu usuário',
+                prefixIcon: const Icon(Icons.person_outline),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                ),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+              ),
+              validator: (valor) {
+                if (valor == null || valor.trim().isEmpty) {
+                  return 'Digite o usuário';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _senhaController,
+              obscureText: _esconderSenha,
+              decoration: InputDecoration(
+                labelText: 'Senha',
+                hintText: 'Digite sua senha',
+                prefixIcon: const Icon(Icons.lock_outline),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                ),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _esconderSenha
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    color: Colors.grey,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _esconderSenha = !_esconderSenha;
+                    });
+                  },
+                ),
+              ),
+              validator: (valor) {
+                if (valor == null || valor.isEmpty) {
+                  return 'Digite a senha';
+                }
+                return null;
+              },
+              onFieldSubmitted: (_) => _entrar(comoAdmin: false),
+            ),
+            const SizedBox(height: 24),
+
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Cores.azulEscuro,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
+              ),
+              onPressed: _carregando ? null : () => _entrar(comoAdmin: false),
+              child: _carregando
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text(
+                      'Entrar',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Divider(color: Color(0xFFE2E8F0)),
+            ),
+
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Cores.azulMedio,
+                side: const BorderSide(color: Color(0xFF94A3B8)),
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: _carregando ? null : () => _entrar(comoAdmin: true),
+              icon: const Icon(Icons.admin_panel_settings_outlined, size: 20),
+              label: const Text(
+                'Acesso do administrador',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
