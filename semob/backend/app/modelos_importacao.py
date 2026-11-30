@@ -27,3 +27,11 @@ class ImportacaoHistorico(ImportacaoSaida):
 
     enviadoEm: str  # data e hora (UTC) em ISO 8601
     enviadoPor: Optional[str] = None  # nome do usuário
+
+
+class ImportacaoRemovida(BaseModel):
+    """Resultado da remoção de um relatório."""
+
+    id: str
+    arquivo: str
+    removidos: dict[str, int] = {}  # quantos registros saíram de cada coleção/parte

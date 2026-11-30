@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 
 import '../cores.dart';
 import '../models/arquivo_selecionado.dart';
+import '../servicos/api_cliente.dart';
 import '../servicos/arquivo_servico.dart';
+import '../servicos/dados_servico.dart';
 import '../widgets/appbar_semob.dart';
 import '../widgets/retorno_ao_menu.dart';
 import '../widgets/notificacao.dart';
@@ -126,11 +128,30 @@ class _TelaUploadState extends State<TelaUpload> {
       });
     }
 
+    // Atualiza o que o servidor tem de dados (primeiro e último dia). Sem isso
+    // os dashboards só mostrariam os relatórios novos depois de um novo login,
+    // porque essa consulta só era feita ao entrar.
+    var atualizou = true;
+    if (certos > 0) {
+      try {
+        await DadosServico.inicializar();
+      } on ErroApi {
+        atualizou = false;
+      }
+      if (!mounted) return;
+    }
+
     setState(() {
       _enviando = false;
     });
 
-    if (falhas == 0) {
+    if (!atualizou) {
+      _mostrarMensagem(
+        'Os arquivos foram enviados, mas não foi possível atualizar os '
+        'dashboards. Saia e entre novamente para ver os dados novos.',
+        ehErro: true,
+      );
+    } else if (falhas == 0) {
       _mostrarMensagem('$certos arquivo(s) enviado(s) com sucesso.');
     } else {
       _mostrarMensagem(

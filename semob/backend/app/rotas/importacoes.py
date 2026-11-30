@@ -4,10 +4,11 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import JSONResponse
 
 from ..db import obter_banco
-from ..dependencias import usuario_atual
-from ..importador import importar
+from ..dependencias import exigir_admin, usuario_atual
+from ..importador import importar, remover
 from ..leitores import ErroLeitura, ler_relatorio
-from ..modelos_importacao import ImportacaoHistorico, ImportacaoSaida
+from ..modelos_importacao import ImportacaoHistorico, ImportacaoRemovida, ImportacaoSaida
+from ..utilitarios import para_objectid
 
 router = APIRouter(prefix="/importacoes", tags=["importações"])
 
@@ -89,3 +90,17 @@ def historico(
         )
         for d in docs
     ]
+
+
+@router.delete("/{importacao_id}", response_model=ImportacaoRemovida)
+def excluir(
+    importacao_id: str,
+    _: dict = Depends(exigir_admin),  # só administrador
+    banco=Depends(obter_banco),
+):
+    """Remove um relatório enviado e os dados que ele gravou no banco."""
+    oid = para_objectid(importacao_id)
+    resultado = remover(banco, oid) if oid else None
+    if resultado is None:
+        raise HTTPException(status_code=404, detail="Relatório não encontrado.")
+    return resultado
