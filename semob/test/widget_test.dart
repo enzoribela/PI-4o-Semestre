@@ -15,9 +15,12 @@ void main() {
     expect(find.text('Acesso do administrador'), findsOneWidget);
   });
 
-  testWidgets('login sem preencher mostra os avisos de campo obrigatório', (tester) async {
+  testWidgets('login sem preencher mostra os avisos de campo obrigatório', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MeuApp());
 
+    await tester.ensureVisible(find.text('Entrar'));
     await tester.tap(find.text('Entrar'));
     await tester.pump();
 
