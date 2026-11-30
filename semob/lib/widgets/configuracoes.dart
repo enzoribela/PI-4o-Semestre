@@ -4,6 +4,7 @@ import '../servicos/plataforma.dart' as plataforma;
 import '../servicos/preferencias_visuais.dart';
 import '../servicos/sessao.dart';
 import '../telas/tela_admin.dart';
+import '../telas/tela_relatorios.dart';
 import '../telas/tela_upload.dart';
 import 'notificacao.dart';
 
@@ -176,6 +177,11 @@ class _ConfiguracoesState extends State<_Configuracoes> {
                         title: const Text('Enviar Arquivo'),
                         leading: const Icon(Icons.upload_file_outlined),
                         onTap: () => _abrirTela(const TelaUpload()),
+                      ),
+                      ListTile(
+                        title: const Text('Relatórios Importados'),
+                        leading: const Icon(Icons.folder_open_outlined),
+                        onTap: () => _abrirTela(const TelaRelatorios()),
                       ),
                     ],
                   ),

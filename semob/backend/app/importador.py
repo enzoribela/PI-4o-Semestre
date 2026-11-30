@@ -14,9 +14,11 @@ Como os dados ficam:
                   o que sumiu do período do arquivo (sem tocar em datas fora do período).
 
 Todas as gravações são idempotentes: se der erro no meio, é só enviar de novo.
+remover() desfaz uma importação: apaga do banco o que ela gravou e o registro dela.
 O detalhe de cada viagem (relatório "Viagens") é conferido, mas NÃO é gravado.
 """
 import hashlib
+from collections import defaultdict
 from datetime import date, datetime, timezone
 
 from pymongo import UpdateOne
@@ -243,3 +245,66 @@ def importar(banco, relatorio: Relatorio, conteudo: bytes, enviado_por=None, for
         {"_id": importacao_id}, {"$set": {"status": "concluida", "gravados": gravados, "avisos": avisos}}
     )
     return _resumo(doc)
+
+
+# ---------------------------------------------------------------
+# Remoção
+# ---------------------------------------------------------------
+def _campos_da_parte(campos) -> list[str]:
+    """Nomes dos campos (caminhos como "km.produtivo") que uma parte do dia grava.
+    A função de cada parte só lê chaves do registro, então um registro "vazio" basta."""
+    return list(campos(defaultdict(lambda: None)).keys())
+
+
+def _remover_dias(banco, tipo: str, importacao_id) -> dict[str, int]:
+    """Tira de dias_operacao a parte que ESTA importação gravou.
+
+    Se um relatório mais novo regravou o mesmo dia, origens.<parte> aponta para ele
+    e o dia não é tocado. O documento do dia só é apagado quando fica sem nenhuma parte.
+    """
+    removidos = {}
+    for _tabela, parte, campos in _PARTES_DO_DIA[tipo]:
+        filtro = {f"origens.{parte}": importacao_id}
+        datas = [d["data"] for d in banco.dias_operacao.find(filtro, {"data": 1})]
+        if not datas:
+            removidos[f"dias_operacao.{parte}"] = 0
+            continue
+        apagar = {campo: "" for campo in _campos_da_parte(campos)}
+        apagar[f"origens.{parte}"] = ""
+        banco.dias_operacao.update_many(filtro, {"$unset": apagar})
+        removidos[f"dias_operacao.{parte}"] = len(datas)
+
+        # Dia que ficou sem nenhuma parte não tem mais o que mostrar
+        for doc in banco.dias_operacao.find({"data": {"$in": datas}}):
+            if not doc.get("origens"):
+                banco.dias_operacao.delete_one({"_id": doc["_id"]})
+    return removidos
+
+
+def remover(banco, importacao_id) -> dict | None:
+    """Apaga uma importação e os dados que ela gravou. Devolve o que foi removido,
+    ou None se a importação não existe.
+
+    - Dados que um relatório mais novo regravou ficam como estão (o dado antigo
+      já tinha sido substituído e não volta).
+    - Importação rejeitada não gravou nada: só o registro some.
+    - Depois de remover, o mesmo arquivo pode ser enviado de novo (o hash sai da lista).
+    """
+    doc = banco.importacoes.find_one({"_id": importacao_id})
+    if doc is None:
+        return None
+
+    removidos: dict[str, int] = {}
+    tipo = doc["tipoRelatorio"]
+    # Vale para qualquer status: se um envio parou no meio, o que ficou gravado também sai.
+    if tipo in _PARTES_DO_DIA:
+        removidos.update(_remover_dias(banco, tipo, importacao_id))
+    elif tipo in _LISTAS:
+        nome_colecao = _LISTAS[tipo][1]
+        removidos[nome_colecao] = banco[nome_colecao].delete_many(
+            {"importacaoId": importacao_id}
+        ).deleted_count
+
+    banco.importacoes.delete_one({"_id": importacao_id})
+    removidos = {nome: qtd for nome, qtd in removidos.items() if qtd}  # só o que saiu de fato
+    return {"id": str(importacao_id), "arquivo": doc["nomeArquivo"], "removidos": removidos}
