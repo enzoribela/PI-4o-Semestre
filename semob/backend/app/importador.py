@@ -192,6 +192,37 @@ def _resumo(doc: dict, duplicada: bool = False) -> dict:
     }
 
 
+def _dados_ainda_presentes(banco, r: Relatorio, importacao_id) -> bool:
+    """Só considera duplicada uma importação que ainda representa seus dados."""
+    if r.tipo in _PARTES_DO_DIA:
+        for tabela, parte, _campos in _PARTES_DO_DIA[r.tipo]:
+            for registro in r.tabelas[tabela]:
+                if not banco.dias_operacao.find_one({
+                    "data": _data(registro["data"]), f"origens.{parte}": importacao_id,
+                }):
+                    return False
+        return True
+
+    if r.tipo in _LISTAS:
+        tabela, nome_colecao, chave, converter = _LISTAS[r.tipo]
+        docs = [converter(g) for g in r.tabelas[tabela]]
+        # Uma lista vazia não deixa rastros que comprovem seu estado atual.
+        if not docs:
+            return False
+        colecao = banco[nome_colecao]
+        for doc in docs:
+            filtro = {campo: doc[campo] for campo in chave}
+            if not colecao.find_one({**filtro, "importacaoId": importacao_id}):
+                return False
+        periodo = {"data": {"$gte": _data(r.data_inicio), "$lte": _data(r.data_fim)}}
+        if nome_colecao == "ocorrencias":
+            periodo["tipo"] = docs[0]["tipo"]
+        return colecao.count_documents({**periodo, "importacaoId": {"$ne": importacao_id}}) == 0
+
+    # Relatórios de viagens são apenas conferidos, sem gravar dados.
+    return True
+
+
 def importar(banco, relatorio: Relatorio, conteudo: bytes, enviado_por=None, forcar: bool = False) -> dict:
     """Grava um relatório no banco. enviado_por é o _id do usuário (ou None)."""
     agora = datetime.now(timezone.utc)
@@ -218,8 +249,8 @@ def importar(banco, relatorio: Relatorio, conteudo: bytes, enviado_por=None, for
         return _resumo(doc)
 
     if not forcar:
-        anterior = banco.importacoes.find_one({"hash": hash_arquivo, "status": "concluida"})
-        if anterior:
+        anterior = banco.importacoes.find_one({"hash": hash_arquivo, "status": "concluida"}, sort=[("_id", -1)])
+        if anterior and _dados_ainda_presentes(banco, relatorio, anterior["_id"]):
             return _resumo(anterior, duplicada=True)
 
     doc["status"] = "processando"

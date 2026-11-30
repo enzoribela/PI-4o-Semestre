@@ -138,6 +138,31 @@ def test_remover_permite_enviar_o_mesmo_arquivo_de_novo(banco):
     assert importar(banco, rel, b"mesmo-arquivo")["status"] == "concluida"
 
 
+def test_reimportar_relatorio_substituido_e_removido(banco):
+    antigo = importar(banco, _passageiros([1], total=1000), b"antigo")
+    novo = importar(banco, _passageiros([1], total=2000), b"novo")
+    remover(banco, _id(novo))
+
+    resultado = importar(banco, _passageiros([1], total=1000), b"antigo")
+
+    assert resultado["status"] == "concluida"
+    assert resultado["id"] != antigo["id"]
+    assert _dia(banco, 1)["passageiros"]["total"] == 1000
+    assert importar(banco, _passageiros([1], total=1000), b"antigo")["status"] == "duplicada"
+
+
+def test_reimportar_lista_substituida_restaura_registros(banco):
+    importar(banco, _linhas(500.0), b"antigo")
+    novo = importar(banco, _linhas(700.0), b"novo")
+    remover(banco, _id(novo))
+
+    resultado = importar(banco, _linhas(500.0), b"antigo")
+
+    assert resultado["status"] == "concluida"
+    assert banco.linhas_dia.count_documents({}) == 2
+    assert banco.linhas_dia.find_one({"linha": "01"})["kmProdutivo"] == 500.0
+
+
 def test_importacao_rejeitada_so_perde_o_registro(banco):
     rel = _resumo([1])
     rel.erros.append("arquivo com erro")
