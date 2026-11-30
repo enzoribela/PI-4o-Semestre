@@ -25,6 +25,14 @@ const _umRelatorio = <String, dynamic>{
   'enviadoPor': 'Administrador de teste',
 };
 
+// Resposta com o corpo em UTF-8, como a API real devolve. Sem o charset, o
+// http codifica em latin1 e o app (que lê em UTF-8) não consegue ler acentos.
+http.Response _resposta(String corpo, int status) => http.Response(
+  corpo,
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
+
 void main() {
   setUp(Sessao.sair);
   tearDown(Sessao.sair);
@@ -82,7 +90,7 @@ void main() {
           expect(req.url.path, '/importacoes');
           expect(req.url.queryParameters['limite'], '200');
           expect(req.headers['Authorization'], 'Bearer token-valido');
-          return http.Response(jsonEncode([_umRelatorio]), 200);
+          return _resposta(jsonEncode([_umRelatorio]), 200);
         }),
       );
     });
@@ -102,7 +110,7 @@ void main() {
           );
         },
         () => MockClient(
-          (_) async => http.Response(
+          (_) async => _resposta(
             jsonEncode({'detail': 'Sessão inválida ou expirada. Entre novamente.'}),
             401,
           ),
@@ -115,7 +123,7 @@ void main() {
         () async {
           await expectLater(ImportacaoServico.listar(), throwsA(isA<ErroApi>()));
         },
-        () => MockClient((_) async => http.Response(jsonEncode({'x': 1}), 200)),
+        () => MockClient((_) async => _resposta(jsonEncode({'x': 1}), 200)),
       );
     });
 
@@ -129,7 +137,7 @@ void main() {
         () => MockClient((req) async {
           chamada = '${req.method} ${req.url.path}';
           expect(req.headers['Authorization'], 'Bearer token-valido');
-          return http.Response(
+          return _resposta(
             jsonEncode({'id': 'abc123', 'arquivo': 'x.html', 'removidos': {}}),
             200,
           );
@@ -147,7 +155,7 @@ void main() {
           );
         },
         () => MockClient(
-          (_) async => http.Response(
+          (_) async => _resposta(
             jsonEncode({'detail': 'Acesso restrito a administradores.'}),
             403,
           ),
@@ -208,12 +216,12 @@ void main() {
         chamadas.add('${req.method} ${req.url.path}');
         if (req.method == 'DELETE') {
           itens = [];
-          return http.Response(
+          return _resposta(
             jsonEncode({'id': 'abc123', 'arquivo': 'x.html', 'removidos': {}}),
             200,
           );
         }
-        return http.Response(jsonEncode(itens), 200);
+        return _resposta(jsonEncode(itens), 200);
       }),
     );
   });
