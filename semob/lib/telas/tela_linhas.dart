@@ -503,7 +503,7 @@ class _TelaLinhasState extends State<TelaLinhas> {
         titulo: 'Viagens realizadas',
         icone: Icons.directions_bus,
         valor: formatarInteiro(r.viagensRealizadas),
-        detalhe: 'de ${formatarInteiro(r.viagensProgramadas)} programadas',
+        detalhe: 'de ${formatarInteiro(r.viagensProgramadas)} Programadas',
         variacao: variacaoPercentual(
           r.viagensRealizadas.toDouble(),
           ant?.viagensRealizadas.toDouble(),

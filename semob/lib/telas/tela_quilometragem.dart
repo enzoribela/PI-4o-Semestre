@@ -96,7 +96,7 @@ class _TelaQuilometragemState extends State<TelaQuilometragem> {
         valor: '${formatarDecimal(r.kmProdutivo, casas: 1)} km',
         detalhe:
             '${formatarDecimal(pctProdutivo, casas: 1)}% do total  |  '
-            'rodado em viagens',
+            'Rodado em viagens',
         variacao: variacaoPercentual(r.kmProdutivo, ant?.kmProdutivo, rotulo),
       ),
       CartaoIndicador(
@@ -303,7 +303,7 @@ class _TelaQuilometragemState extends State<TelaQuilometragem> {
           const DataCell(Text('')),
           DataCell(
             Text(
-              'média ${formatarDecimal(r.veiculosMedia, casas: 0)}',
+              'Média ${formatarDecimal(r.veiculosMedia, casas: 0)}',
               style: negrito,
             ),
           ),
@@ -399,7 +399,7 @@ class _TelaQuilometragemState extends State<TelaQuilometragem> {
       CartaoPainel(
         titulo: 'Km produtivo por linha',
         subtitulo:
-            'No período selecionado. O km improdutivo não é '
+            'No período selecionado. O Km improdutivo não é '
             'separado por linha nos relatórios.',
         child: _rankingLinhas(dados),
       ),

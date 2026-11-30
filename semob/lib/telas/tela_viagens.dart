@@ -97,7 +97,7 @@ class _TelaViagensState extends State<TelaViagens> {
         titulo: 'Viagens programadas',
         icone: Icons.event_note,
         valor: formatarInteiro(r.viagensProgramadas),
-        detalhe: '${r.quantidadeDias} dia(s) no período',
+        detalhe: '${r.quantidadeDias} dia(s) no Período',
         variacao: variacaoPercentual(
           r.viagensProgramadas.toDouble(),
           ant?.viagensProgramadas.toDouble(),
@@ -108,7 +108,7 @@ class _TelaViagensState extends State<TelaViagens> {
         titulo: 'Viagens realizadas',
         icone: Icons.directions_bus,
         valor: formatarInteiro(r.viagensRealizadas),
-        detalhe: 'de ${formatarInteiro(r.viagensProgramadas)} programadas',
+        detalhe: 'De ${formatarInteiro(r.viagensProgramadas)} programadas',
         variacao: variacaoPercentual(
           r.viagensRealizadas.toDouble(),
           ant?.viagensRealizadas.toDouble(),
@@ -130,7 +130,7 @@ class _TelaViagensState extends State<TelaViagens> {
         titulo: 'Viagens não realizadas',
         icone: Icons.cancel_schedule_send,
         valor: formatarInteiro(r.viagensNaoRealizadas),
-        detalhe: '${formatarDecimal(100 - r.fcv, casas: 2)}% das programadas',
+        detalhe: '${formatarDecimal(100 - r.fcv, casas: 2)}% das Programadas',
         // Aqui MENOS é melhor, por isso boaQuandoSobe é false
         variacao: variacaoPercentual(
           r.viagensNaoRealizadas.toDouble(),
@@ -347,7 +347,7 @@ class _TelaViagensState extends State<TelaViagens> {
           const DataCell(Text('')),
           DataCell(
             Text(
-              'média ${formatarDecimal(r.veiculosMedia, casas: 0)}',
+              'Média ${formatarDecimal(r.veiculosMedia, casas: 0)}',
               style: negrito,
             ),
           ),
@@ -438,8 +438,8 @@ class _TelaViagensState extends State<TelaViagens> {
                       CartaoPainel(
                         titulo: 'Resumo por faixa do dia',
                         subtitulo:
-                            'Limites prováveis (inferidos dos dados): manhã até 11h59, '
-                            'tarde de 12h às 17h59, noite a partir das 18h',
+                            'Limites prováveis (inferidos dos dados): Manhã até 11h59, '
+                            'Tarde de 12h às 17h59, Noite a partir das 18h',
                         child: _tabelaFaixas(dados.resumo),
                       ),
                       const SizedBox(height: 16),
