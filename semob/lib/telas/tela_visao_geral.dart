@@ -231,7 +231,12 @@ class _TelaVisaoGeralState extends State<TelaVisaoGeral> {
         detalhe:
             'Produtivo: ${formatarDecimal(r.kmProdutivo, casas: 1)} km  |  '
             'Improdutivo: ${formatarDecimal(r.percentualKmImprodutivo, casas: 1)}%',
-        variacao: variacaoPercentual(r.kmTotal, ant?.kmTotal, rotulo),
+        variacao: variacaoPercentual(
+          r.kmTotal,
+          ant?.kmTotal,
+          rotulo,
+          boaQuandoSobe: true,
+        ),
       ),
       CartaoIndicador(
         titulo: 'Passageiros',
@@ -258,6 +263,7 @@ class _TelaVisaoGeralState extends State<TelaVisaoGeral> {
           r.percentualNaoPagantes,
           ant?.percentualNaoPagantes,
           rotulo,
+          boaQuandoSobe: false,
         ),
       ),
       CartaoIndicador(
@@ -275,6 +281,7 @@ class _TelaVisaoGeralState extends State<TelaVisaoGeral> {
           r.creditoCirculante,
           ant?.creditoCirculante,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
     ];

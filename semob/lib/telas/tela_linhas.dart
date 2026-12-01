@@ -526,7 +526,12 @@ class _TelaLinhasState extends State<TelaLinhas> {
         detalhe:
             '${formatarDecimal(totalKm == 0 ? 0 : r.kmProdutivo / totalKm * 100, casas: 1)}% '
             'do km de todas as linhas',
-        variacao: variacaoPercentual(r.kmProdutivo, ant?.kmProdutivo, rotulo),
+        variacao: variacaoPercentual(
+          r.kmProdutivo,
+          ant?.kmProdutivo,
+          rotulo,
+          boaQuandoSobe: true,
+        ),
       ),
       CartaoIndicador(
         titulo: 'Ocorrências',

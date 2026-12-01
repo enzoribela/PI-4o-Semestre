@@ -88,7 +88,12 @@ class _TelaQuilometragemState extends State<TelaQuilometragem> {
         icone: Icons.route,
         valor: '${formatarDecimal(r.kmTotal, casas: 1)} km',
         detalhe: 'Média de ${formatarDecimal(mediaDia, casas: 0)} km por dia',
-        variacao: variacaoPercentual(r.kmTotal, ant?.kmTotal, rotulo),
+        variacao: variacaoPercentual(
+          r.kmTotal,
+          ant?.kmTotal,
+          rotulo,
+          boaQuandoSobe: true,
+        ),
       ),
       CartaoIndicador(
         titulo: 'Km produtivo',
@@ -97,7 +102,12 @@ class _TelaQuilometragemState extends State<TelaQuilometragem> {
         detalhe:
             '${formatarDecimal(pctProdutivo, casas: 1)}% do total  |  '
             'Rodado em viagens',
-        variacao: variacaoPercentual(r.kmProdutivo, ant?.kmProdutivo, rotulo),
+        variacao: variacaoPercentual(
+          r.kmProdutivo,
+          ant?.kmProdutivo,
+          rotulo,
+          boaQuandoSobe: true,
+        ),
       ),
       CartaoIndicador(
         titulo: 'Km improdutivo',
@@ -138,6 +148,7 @@ class _TelaQuilometragemState extends State<TelaQuilometragem> {
           r.kmProdutivoPorViagem,
           ant?.kmProdutivoPorViagem,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -149,6 +160,7 @@ class _TelaQuilometragemState extends State<TelaQuilometragem> {
           r.kmPorVeiculoDia,
           ant?.kmPorVeiculoDia,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
     ];

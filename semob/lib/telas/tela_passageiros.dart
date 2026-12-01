@@ -111,6 +111,7 @@ class _TelaPassageirosState extends State<TelaPassageiros> {
           r.passageirosCatraca.toDouble(),
           ant?.passageirosCatraca.toDouble(),
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -123,6 +124,7 @@ class _TelaPassageirosState extends State<TelaPassageiros> {
           r.passageirosAntecipados.toDouble(),
           ant?.passageirosAntecipados.toDouble(),
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -135,6 +137,7 @@ class _TelaPassageirosState extends State<TelaPassageiros> {
           r.passageirosNaoPagantes.toDouble(),
           ant?.passageirosNaoPagantes.toDouble(),
           rotulo,
+          boaQuandoSobe: false,
         ),
       ),
       CartaoIndicador(
@@ -146,6 +149,7 @@ class _TelaPassageirosState extends State<TelaPassageiros> {
           r.passageirosPorViagem,
           ant?.passageirosPorViagem,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -161,6 +165,7 @@ class _TelaPassageirosState extends State<TelaPassageiros> {
           r.passageirosPorKm,
           ant?.passageirosPorKm,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
     ];

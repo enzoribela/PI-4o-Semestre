@@ -102,6 +102,7 @@ class _TelaViagensState extends State<TelaViagens> {
           r.viagensProgramadas.toDouble(),
           ant?.viagensProgramadas.toDouble(),
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -148,6 +149,7 @@ class _TelaViagensState extends State<TelaViagens> {
           r.veiculosMedia,
           ant?.veiculosMedia,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -163,6 +165,7 @@ class _TelaViagensState extends State<TelaViagens> {
           r.maxVeiculosFaixa.toDouble(),
           ant?.maxVeiculosFaixa.toDouble(),
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
     ];

@@ -121,6 +121,7 @@ class _TelaFinanceiroState extends State<TelaFinanceiro> {
           r.creditoCirculante,
           ant?.creditoCirculante,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -137,6 +138,7 @@ class _TelaFinanceiroState extends State<TelaFinanceiro> {
           r.creditosTransferidos,
           ant?.creditosTransferidos,
           rotulo,
+          boaQuandoSobe: true,
         ),
       ),
       CartaoIndicador(
@@ -147,7 +149,12 @@ class _TelaFinanceiroState extends State<TelaFinanceiro> {
         dica:
             'Saldo final de créditos do sistema no último dia do período. '
             'Diminui a cada transferência para cartões.',
-        variacao: variacaoPercentual(r.saldoFinal, ant?.saldoFinal, rotulo),
+        variacao: variacaoPercentual(
+          r.saldoFinal,
+          ant?.saldoFinal,
+          rotulo,
+          boaQuandoSobe: true,
+        ),
       ),
       CartaoIndicador(
         titulo: 'Maior venda em um dia',
@@ -156,7 +163,12 @@ class _TelaFinanceiroState extends State<TelaFinanceiro> {
         detalhe: dia == null
             ? 'Sem vendas no período'
             : 'em ${formatarDataCurta(dia)} (${nomeDiaSemana(dia)})',
-        variacao: variacaoPercentual(r.maiorVenda, ant?.maiorVenda, rotulo),
+        variacao: variacaoPercentual(
+          r.maiorVenda,
+          ant?.maiorVenda,
+          rotulo,
+          boaQuandoSobe: true,
+        ),
       ),
     ];
   }
